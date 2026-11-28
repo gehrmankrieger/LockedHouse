@@ -13,6 +13,7 @@
 #include "Components/TimelineComponent.h"
 #include "Components/InventoryComponent.h"
 #include "Components/HealthComponent.h"
+#include "Components/WeaponComponent.h"
 #include "LockedHouseGameplayTags.h"
 #include "LockedHouse.h"
 
@@ -257,6 +258,15 @@ void ALockedHouseCharacter::Fire() {
 	{
 		return;
 	}
+
+	UWeaponComponent* Weapon = FindComponentByClass<UWeaponComponent>();
+	if (!IsValid(Weapon))
+	{
+		return;
+	}
+
+	Weapon->Fire();
+
 
 	UE_LOG(LogTemp, Log, TEXT("Fire Action executed."));
 }

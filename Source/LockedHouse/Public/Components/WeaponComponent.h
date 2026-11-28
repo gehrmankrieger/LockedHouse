@@ -20,10 +20,6 @@ protected:
 	// Called when the game starts
 	virtual void BeginPlay() override;
 
-	/* interface? */
-	UFUNCTION(BlueprintCallable, Category = "Weapon")
-	void Fire();
-
 	UFUNCTION(BlueprintCallable, Category = "Weapon")
 	void Reload();
 
@@ -33,14 +29,8 @@ protected:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Weapon")
 	int32 LoadedAmmo = 6;
 
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Weapon")
-	FVector Where;
-	
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Weapon")
-	FRotator Facing;
-
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "Weapon")
-	float WeaponRange;
+	float WeaponRange = 3000.f;
 
 	UPROPERTY(EditAnywhere, Category = "Weapon|Debug")
 	bool bDrawDebug = true;
@@ -50,6 +40,7 @@ public:
 	// Called every frame
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 
-
+	UFUNCTION(BlueprintCallable, Category = "Weapon")
+	void Fire();
 		
 };

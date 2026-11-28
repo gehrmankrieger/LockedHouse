@@ -3,7 +3,6 @@
 
 #include "Components/WeaponComponent.h"
 #include "GameFramework/Controller.h"
-#include "LockedHouseCharacter.h"
 #include "LockedHouseCollision.h"
 #include "DrawDebugHelpers.h"
 
@@ -26,28 +25,55 @@ void UWeaponComponent::BeginPlay()
 
 void UWeaponComponent::Fire()
 {
-	ALockedHouseCharacter* LockedHouseCharacter = Cast<ALockedHouseCharacter>(GetOwner());
-	if (!IsValid(LockedHouseCharacter))
+
+	APawn* Pawn = Cast<APawn>(GetOwner());
+	if (!IsValid(Pawn))
 	{
 		return;
 	}
 
-	LockedHouseCharacter->GetController()->GetPlayerViewPoint(Where, Facing);
-	FVector Start = Where;
-	FVector End = Start + Facing.Vector() * WeaponRange;
+	AController* Controller = Pawn->GetController();
+	 
+	if (!IsValid(Controller))
+	{
+		return;
+	}
+
+	FVector Where;
+	FRotator Facing;
+
+	Controller->GetPlayerViewPoint(Where, Facing);
+	FVector const Start = Where;
+	FVector const End = Start + Facing.Vector() * WeaponRange;
 
 	FHitResult Hit;
-	const bool bHit = GetWorld()->LineTraceSingleByChannel(Hit, Start, End, WeaponCollision::WeaponChannel);
-
-	if (bDrawDebug)
-	{
-		DrawDebugLine(GetWorld(), Start, End, FColor::Red, false, 3.f);
-	}
+	FCollisionQueryParams Params(SCENE_QUERY_STAT(WeaponTrace), false, Pawn);
+	Params.bReturnPhysicalMaterial = true;
+	const bool bHit = GetWorld()->LineTraceSingleByChannel(Hit, Start, End, WeaponCollision::WeaponChannel, Params);
+	const bool bIsHead = (UPhysicalMaterial::DetermineSurfaceType(Hit.PhysMaterial.Get()) == WeaponCollision::HeadSurface);
 
 	if (!bHit)
 	{
-		return;
+		DrawDebugLine(GetWorld(), Start, End, FColor::Red, false, 10.f);
 	}
+	else {
+		if (bIsHead)
+		{
+			DrawDebugPoint(GetWorld(), Hit.ImpactPoint, 3.f, FColor::Green, false, 10.f);
+		}
+		else {
+			DrawDebugPoint(GetWorld(), Hit.ImpactPoint, 3.f, FColor::Blue, false, 10.f);
+		}
+	}
+
+	UE_LOG(LogTemp, Log, TEXT("Fire from Weapon executed"));
+
+
+	if (!bHit) { return; }
+	UE_LOG(LogTemp, Log, TEXT("%s:Fire from Weapon executed - Hits %s %s"), bIsHead ? TEXT("Yes") : TEXT("No"), *GetNameSafe(Hit.GetComponent()), *Hit.BoneName.ToString());
+
+	UE_LOG(LogTemp, Log, TEXT("%s:Fire from Weapon executed - Hits %s %s"), bIsHead ? TEXT("Yes") : TEXT("No"), *GetNameSafe(Hit.GetActor()), *Hit.BoneName.ToString());
+
 }
 
 void UWeaponComponent::Reload()

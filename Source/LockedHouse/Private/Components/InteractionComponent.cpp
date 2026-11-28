@@ -54,7 +54,8 @@ AActor* UInteractionComponent::FindInteractable() const
 	const FVector End = Start + ViewRotation.Vector() * (CameraToPawn + InteractRange);
 
 	FHitResult Hit;
-	const bool bHit = GetWorld()->LineTraceSingleByChannel(Hit, Start, End, ECC_Visibility);
+	FCollisionQueryParams Params(SCENE_QUERY_STAT(InteractTrace), false, OwnerPawn);
+	const bool bHit = GetWorld()->LineTraceSingleByChannel(Hit, Start, End, ECC_Visibility, Params);
 
 	if (bDrawDebug)
 	{
