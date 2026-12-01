@@ -33,7 +33,7 @@ protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Key")
 	TObjectPtr<UStaticMeshComponent> Mesh;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Key", meta = (Categories = "Item.Key"))
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Key", meta = (Categories = "Item"))
 	FGameplayTag KeyTag;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Key")

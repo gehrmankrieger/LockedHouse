@@ -115,22 +115,37 @@ void UWeaponComponent::Fire()
 
 void UWeaponComponent::Reload()
 {
-	if (bIsReloading || MagazineSize == LoadedAmmo)
+	if (bIsReloading)
 	{
+		return;
+	}
+
+	if (!Inventory->HasGun())
+	{
+		OnWeaponMessage.Broadcast(FText::FromString(TEXT("No Gun")));
+		return;
+	}
+
+	if (LoadedAmmo >= MagazineSize)
+	{
+		OnWeaponMessage.Broadcast(FText::FromString(TEXT("Magazine Full")));
 		return;
 	}
 
 	if (Inventory->GetSupplyCount(LockedHouseTags::Item_Supply_Ammo) <= 0)
 	{
+		OnWeaponMessage.Broadcast(FText::FromString(TEXT("No Ammo")));
+		UE_LOG(LogTemp, Log, TEXT("No Ammo"));
+
 		return;
 	}
 
 	bIsReloading = true;
+	OnWeaponMessage.Broadcast(FText::FromString(TEXT("Reloading...")));
 
-	UE_LOG(LogTemp, Log, TEXT("Reloading..."));
 	const float MontageLength = PlayOwnerMontage(ReloadMontage);
 	const float ReloadDelay = MontageLength > 0.f ? MontageLength : ReloadTime;
-	GetWorld()->GetTimerManager().SetTimer(ReloadTimerHandle, this, &UWeaponComponent::FinishReload, ReloadDelay);
+	GetWorld()->GetTimerManager().SetTimer(ReloadTimerHandle, this, &UWeaponComponent::FinishReload, ReloadDelay, false);
 }
 
 void UWeaponComponent::FinishReload()
@@ -155,6 +170,7 @@ void UWeaponComponent::FinishReload()
 	}
 	LoadedAmmo += Taken;
 	OnAmmoChanged.Broadcast(LoadedAmmo);
+	OnWeaponMessage.Broadcast(FText::FromString(TEXT("Reloading...")));
 
 	UE_LOG(LogTemp, Log, TEXT("Reloaded: Loaded %d"), Taken);
 

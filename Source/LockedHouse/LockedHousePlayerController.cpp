@@ -10,6 +10,7 @@
 #include "UI/LHHUDWidget.h"
 #include "Components/InventoryComponent.h"
 #include "Components/WeaponComponent.h"
+#include "LockedHouseCharacter.h"
 #include "Widgets/Input/SVirtualJoystick.h"
 
 void ALockedHousePlayerController::BeginPlay()
@@ -92,6 +93,7 @@ void ALockedHousePlayerController::OnPossess(APawn* InPawn)
 
 	UInventoryComponent* Inventory = InPawn->FindComponentByClass<UInventoryComponent>();
 	UWeaponComponent* Weapon = InPawn->FindComponentByClass<UWeaponComponent>();
+	ALockedHouseCharacter* PlayerCharacter = Cast<ALockedHouseCharacter>(InPawn);
 
 	if (!IsValid(Inventory))
 	{
@@ -107,5 +109,6 @@ void ALockedHousePlayerController::OnPossess(APawn* InPawn)
 
 	HUDWidget->InitInventory(Inventory);
 	HUDWidget->InitWeapon(Weapon);
+	HUDWidget->InitCharacter(PlayerCharacter);
 
 }

@@ -21,6 +21,10 @@ ALockedHouseCharacter::ALockedHouseCharacter()
 {
 	// Set Aim Timeline
 	AimTimeline = CreateDefaultSubobject<UTimelineComponent>(TEXT("AimTimeline"));
+	GunMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("GunMesh"));
+	GunMesh->SetupAttachment(GetMesh(), TEXT("WeaponSocket"));
+	GunMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	GunMesh->SetVisibility(false);
 
 	// Set camera pose settings based on view type (Explore/Aim)
 	ExplorePose.ArmLength = 220.f;
@@ -66,6 +70,7 @@ ALockedHouseCharacter::ALockedHouseCharacter()
 	FollowCamera->SetupAttachment(CameraBoom, USpringArmComponent::SocketName);
 	FollowCamera->bUsePawnControlRotation = false;
 
+
 	// Note: The skeletal mesh and anim blueprint references on the Mesh component (inherited from Character) 
 	// are set in the derived blueprint asset named ThirdPersonCharacter (to avoid direct content references in C++)
 }
@@ -106,6 +111,14 @@ void ALockedHouseCharacter::BeginPlay()
 	Super::BeginPlay();
 	UpdateMovementMode();
 	FOnTimelineFloat AimUpdate;
+
+	UInventoryComponent* Inventory = FindComponentByClass<UInventoryComponent>();
+	if (!IsValid(Inventory))
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Invalid Inventory Component: %s"), *GetName());
+		return;
+	}
+	Inventory->OnInventoryChanged.AddDynamic(this, &ALockedHouseCharacter::HandleInventoryChanged);
 
 	CameraBoom->TargetArmLength = ExplorePose.ArmLength;
 	CameraBoom->SocketOffset = ExplorePose.SocketOffset;
@@ -192,9 +205,21 @@ void ALockedHouseCharacter::UpdateAimBlend(float Alpha)
 
 void ALockedHouseCharacter::StartAim()
 {
+	UInventoryComponent* Inventory = FindComponentByClass<UInventoryComponent>();
+	if (!IsValid(Inventory))
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Invalid Inventory Component: %s"), *GetName());
+		return;
+	}
+
+	if (!Inventory->HasGun())
+	{
+		return;
+	}
 	bIsAiming = true;
 	AimTimeline->Play();
 	UpdateMovementMode();
+	OnAimChanged.Broadcast(bIsAiming);
 }
 
 void ALockedHouseCharacter::StopAim()
@@ -202,6 +227,7 @@ void ALockedHouseCharacter::StopAim()
 	bIsAiming = false;
 	AimTimeline->Reverse();
 	UpdateMovementMode();
+	OnAimChanged.Broadcast(bIsAiming);
 }
 
 void ALockedHouseCharacter::UpdateMovementMode()
@@ -221,7 +247,6 @@ void ALockedHouseCharacter::UpdateMovementMode()
 void ALockedHouseCharacter::UseBandage()
 {
 	UInventoryComponent* Inventory = FindComponentByClass<UInventoryComponent>();
-	
 	if (!IsValid(Inventory))
 	{
 		UE_LOG(LogTemp, Warning, TEXT("Invalid Inventory Component: %s"), *GetName());
@@ -255,7 +280,19 @@ void ALockedHouseCharacter::UseBandage()
 
 }
 
-void ALockedHouseCharacter::Fire() {
+void ALockedHouseCharacter::Fire() 
+{
+	UInventoryComponent* Inventory = FindComponentByClass<UInventoryComponent>();
+	if (!IsValid(Inventory))
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Invalid Inventory Component: %s"), *GetName());
+		return;
+	}
+
+	if (!Inventory->HasGun())
+	{
+		return;
+	}
 
 	if (!IsAiming())
 	{
@@ -276,6 +313,19 @@ void ALockedHouseCharacter::Fire() {
 
 void ALockedHouseCharacter::Reload() 
 {
+
+	UInventoryComponent* Inventory = FindComponentByClass<UInventoryComponent>();
+	if (!IsValid(Inventory))
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Invalid Inventory Component: %s"), *GetName());
+		return;
+	}
+
+	if (!Inventory->HasGun())
+	{
+		return;
+	}
+
 	UWeaponComponent* Weapon = FindComponentByClass<UWeaponComponent>();
 	if (!IsValid(Weapon))
 	{
@@ -287,4 +337,22 @@ void ALockedHouseCharacter::Reload()
 
 	UE_LOG(LogTemp, Log, TEXT("Reload Action executed."));
 
+}
+
+void ALockedHouseCharacter::HandleInventoryChanged(FGameplayTag Tag, bool bAdded)
+{
+	UE_LOG(LogTemp, Warning, TEXT("Handle called"));
+
+	UInventoryComponent* Inventory = FindComponentByClass<UInventoryComponent>();
+	if (!IsValid(Inventory))
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Invalid Inventory Component: %s"), *GetName());
+		return;
+	}
+
+	if (!IsValid(GunMesh))
+	{
+		return;
+	}
+	GunMesh->SetVisibility(Inventory->HasGun());
 }

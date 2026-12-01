@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
 #include "GameplayTagContainer.h"
+#include "LockedHouseGameplayTags.h"
 #include "InventoryComponent.generated.h"
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnInventoryChangedSignature, FGameplayTag, Tag, bool, bAdded);
@@ -26,6 +27,9 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "Inventory")
 	bool HasPickedUp(FGameplayTag Tag) const { return KeyTags.HasTagExact(Tag); }
+
+	UFUNCTION(BlueprintCallable, Category = "Inventory")
+	bool HasGun() const { return KeyTags.HasTagExact(LockedHouseTags::Item_Weapon_Handgun); }
 
 	UFUNCTION(BlueprintCallable, Category = "Inventory")
 	bool PickUp(FGameplayTag Tag);

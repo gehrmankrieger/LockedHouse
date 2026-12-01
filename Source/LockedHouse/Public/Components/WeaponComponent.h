@@ -10,6 +10,8 @@ class UInventoryComponent;
 class UAnimMontage;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnAmmoChangedSignature, int32, NewAmmoCount);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnWeaponMessageSignature, const FText&, Message);
+
 UCLASS( ClassGroup=(Custom), meta=(BlueprintSpawnableComponent) )
 class LOCKEDHOUSE_API UWeaponComponent : public UActorComponent
 {
@@ -85,6 +87,9 @@ public:
 
 	UPROPERTY(BlueprintAssignable, Category = "Supply")
 	FOnAmmoChangedSignature OnAmmoChanged;
+
+	UPROPERTY(BlueprintAssignable, Category = "Supply")
+	FOnWeaponMessageSignature OnWeaponMessage;
 
 	UFUNCTION(BlueprintCallable, Category = "Supply")
 	int32 GetLoadedAmmo() const { return LoadedAmmo; }

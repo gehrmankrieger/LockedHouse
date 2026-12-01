@@ -16,4 +16,6 @@ namespace LockedHouseTags
 	UE_DEFINE_GAMEPLAY_TAG(World_Door_Yard_Unlocked, "World.Door.Yard.Unlocked");
 	UE_DEFINE_GAMEPLAY_TAG(World_Door_Masters_Unlocked, "World.Door.Masters.Unlocked");
 	UE_DEFINE_GAMEPLAY_TAG(World_Door_Bathroom_Unlocked, "World.Door.Bathroom.Unlocked");
+	UE_DEFINE_GAMEPLAY_TAG(Item_Weapon_Handgun, "Item.Weapon.Handgun");
+
 }

@@ -7,8 +7,10 @@
 
 class UInventoryComponent;
 class UWeaponComponent;
+class ALockedHouseCharacter;
 class UVerticalBox;
 class UTextBlock;
+class UBorder;
 
 UCLASS()
 class LOCKEDHOUSE_API ULHHUDWidget : public UUserWidget
@@ -28,12 +30,20 @@ protected:
 	TObjectPtr<UTextBlock> AmmoCountText;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "UI", meta = (BindWidget))
+	TObjectPtr<UBorder> Crosshair;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "UI", meta = (BindWidget))
 	TObjectPtr<UTextBlock> LoadedAmmoText;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "UI", meta = (BindWidget))
+	TObjectPtr<UTextBlock> MessageText;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "UI")
 	TMap<FGameplayTag, FText> KeyNames;
 
 	virtual void NativeDestruct() override;
+
+	void HideMessage();
 
 
 public:
@@ -43,6 +53,9 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "UI")
 	void InitWeapon(UWeaponComponent* InWeapon);
+
+	UFUNCTION(BlueprintCallable, Category = "UI")
+	void InitCharacter(ALockedHouseCharacter* InCharacter);
 private:
 
 	UPROPERTY()
@@ -50,6 +63,12 @@ private:
 
 	UPROPERTY()
 	TObjectPtr<UWeaponComponent> Weapon;
+
+	UPROPERTY()
+	TObjectPtr<ALockedHouseCharacter> Character;
+
+	UPROPERTY()
+	FTimerHandle MessageTimerHandle;
 
 	UFUNCTION()
 	void RebuildKeyList();
@@ -61,6 +80,9 @@ private:
 	void RefreshWeapon();
 
 	UFUNCTION()
+	void RefreshCharacter();
+
+	UFUNCTION()
 	void HandleInventoryChanged(FGameplayTag Tag, bool bAdded);
 
 	UFUNCTION()
@@ -68,4 +90,10 @@ private:
 	
 	UFUNCTION()
 	void HandleAmmoChanged(int32 NewAmmo);
+
+	UFUNCTION()
+	void HandleAimChanged(bool bIsAiming);
+
+	UFUNCTION()
+	void HandleWeaponMessage(const FText& Message);
 };

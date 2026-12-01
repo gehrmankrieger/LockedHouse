@@ -6,6 +6,8 @@
 #include "Components/WeaponComponent.h"
 #include "Components/VerticalBox.h"
 #include "Components/TextBlock.h"
+#include "Components/Border.h"
+#include "LockedHouseCharacter.h"
 #include "Blueprint/WidgetTree.h"
 #include "LockedHouseGameplayTags.h"
 
@@ -23,8 +25,24 @@ void ULHHUDWidget::NativeDestruct()
 	if (IsValid(Weapon))
 	{
 		Weapon->OnAmmoChanged.RemoveDynamic(this, &ULHHUDWidget::HandleAmmoChanged);
+		Weapon->OnWeaponMessage.RemoveDynamic(this, &ULHHUDWidget::HandleWeaponMessage);
+
 	}
 
+	if (IsValid(Character))
+	{
+		Character->OnAimChanged.RemoveDynamic(this, &ULHHUDWidget::HandleAimChanged);
+	}
+
+}
+
+void ULHHUDWidget::HideMessage()
+{
+	if (!IsValid(MessageText))
+	{
+		return;
+	}
+	MessageText->SetVisibility(ESlateVisibility::Collapsed);
 }
 
 void ULHHUDWidget::InitInventory(UInventoryComponent* InInventory)
@@ -52,7 +70,21 @@ void ULHHUDWidget::InitWeapon(UWeaponComponent* InWeapon)
 		return;
 	}
 	Weapon->OnAmmoChanged.AddDynamic(this, &ULHHUDWidget::HandleAmmoChanged);
+	Weapon->OnWeaponMessage.AddDynamic(this, &ULHHUDWidget::HandleWeaponMessage);
+
 	RefreshWeapon();
+}
+
+void ULHHUDWidget::InitCharacter(ALockedHouseCharacter* InCharacter)
+{
+	Character = InCharacter;
+	if (!IsValid(Character))
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Invalid Inventory."));
+		return;
+	}
+	Character->OnAimChanged.AddDynamic(this, &ULHHUDWidget::HandleAimChanged);
+	RefreshCharacter();
 }
 
 void ULHHUDWidget::RebuildKeyList()
@@ -115,6 +147,23 @@ void ULHHUDWidget::RefreshWeapon()
 	LoadedAmmoText->SetText(FText::AsNumber(Weapon->GetLoadedAmmo()));
 }
 
+void ULHHUDWidget::RefreshCharacter()
+{
+	if (!IsValid(Crosshair))
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Invalid Crosshair."));
+		return;
+	}
+
+	if (!IsValid(Character))
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Invalid Character."));
+		return;
+	}
+
+	Crosshair->SetVisibility(Character->IsAiming() ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
+}
+
 
 
 void ULHHUDWidget::HandleInventoryChanged(FGameplayTag Tag, bool bAdded)
@@ -135,4 +184,22 @@ void ULHHUDWidget::HandleAmmoChanged(int32 NewAmmoCount)
 	LoadedAmmoText->SetFontSize(50.f);
 
 	RefreshWeapon();
+}
+
+
+void ULHHUDWidget::HandleAimChanged(bool bIsAiming)
+{
+	RefreshCharacter();
+}
+
+void ULHHUDWidget::HandleWeaponMessage(const FText& Message)
+{
+	if (!IsValid(MessageText))
+	{
+		UE_LOG(LogTemp, Warning, TEXT("HUD: MessageText not bound"));
+		return;
+	}
+	MessageText->SetText(Message);
+	MessageText->SetVisibility(ESlateVisibility::HitTestInvisible);
+	GetWorld()->GetTimerManager().SetTimer(MessageTimerHandle, this, &ULHHUDWidget::HideMessage, 1.5f, false);
 }

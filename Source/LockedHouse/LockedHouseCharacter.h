@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
 #include "Logging/LogMacros.h"
+#include "GameplayTagContainer.h"
 #include "LockedHouseCharacter.generated.h"
 
 class UTimelineComponent;
@@ -30,6 +31,8 @@ struct FLHCameraPose
 };
 
 DECLARE_LOG_CATEGORY_EXTERN(LogTemplateCharacter, Log, All);
+
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnAimChanged, bool, bIsAiming);
 
 /**
  *  A simple player-controllable third person character
@@ -93,6 +96,9 @@ protected:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Input")
 	UCurveFloat* Curve;
 
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Input")
+	TObjectPtr<UStaticMeshComponent> GunMesh;
+
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Movement")
 	float ExploreSpeed = 450.f;
 
@@ -139,6 +145,9 @@ protected:
 
 	void Reload();
 
+	UFUNCTION()
+	void HandleInventoryChanged(FGameplayTag Tag, bool bAdded);
+
 public:
 
 	/** Handles move inputs from either controls or UI interfaces */
@@ -161,6 +170,10 @@ public:
 	void UpdateAimBlend(float Value);
 
 	bool IsAiming() const { return bIsAiming; }
+
+	UPROPERTY(BlueprintAssignable, Category = "Inventory")
+	FOnAimChanged OnAimChanged;
+
 
 
 public:
