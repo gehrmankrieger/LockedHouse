@@ -5,9 +5,11 @@
 #include "Components/InventoryComponent.h"
 #include "GameFramework/Controller.h"
 #include "GameFramework/DamageType.h"
+#include "GameFramework/Character.h"
 #include "LockedHouseCollision.h"
 #include "DrawDebugHelpers.h"
 #include "LockedHouseGameplayTags.h"
+#include "Animation/AnimMontage.h"
 #include "Kismet/GameplayStatics.h"
 
 // Sets default values for this component's properties
@@ -40,6 +42,7 @@ void UWeaponComponent::Fire()
 
 	if (LoadedAmmo <= 0)
 	{
+		PlayOwnerMontage(DryFireMontage);
 		return;
 	}
 
@@ -53,6 +56,7 @@ void UWeaponComponent::Fire()
 	UE_LOG(LogTemp, Log, TEXT("Fire from Weapon executed: Loaded Ammo now is %d"), LoadedAmmo);
 	LastTimeFired = Now;
 	OnAmmoChanged.Broadcast(LoadedAmmo);
+	PlayOwnerMontage(FireMontage);
 	APawn* Pawn = Cast<APawn>(GetOwner());
 	if (!IsValid(Pawn))
 	{
@@ -124,8 +128,9 @@ void UWeaponComponent::Reload()
 	bIsReloading = true;
 
 	UE_LOG(LogTemp, Log, TEXT("Reloading..."));
-
-	GetWorld()->GetTimerManager().SetTimer(ReloadTimerHandle, this, &UWeaponComponent::FinishReload, ReloadTime);
+	const float MontageLength = PlayOwnerMontage(ReloadMontage);
+	const float ReloadDelay = MontageLength > 0.f ? MontageLength : ReloadTime;
+	GetWorld()->GetTimerManager().SetTimer(ReloadTimerHandle, this, &UWeaponComponent::FinishReload, ReloadDelay);
 }
 
 void UWeaponComponent::FinishReload()
@@ -153,6 +158,17 @@ void UWeaponComponent::FinishReload()
 
 	UE_LOG(LogTemp, Log, TEXT("Reloaded: Loaded %d"), Taken);
 
+}
+
+float UWeaponComponent::PlayOwnerMontage(UAnimMontage* Montage)
+{
+	ACharacter* OwnerCharacter = Cast<ACharacter>(GetOwner());
+	if (!IsValid(OwnerCharacter) || !IsValid(Montage))
+	{
+		return 0.f;
+	}
+
+	return OwnerCharacter->PlayAnimMontage(Montage, 1.f, NAME_None);
 }
 
 // Called every frame

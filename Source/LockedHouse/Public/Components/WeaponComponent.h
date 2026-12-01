@@ -7,6 +7,7 @@
 #include "WeaponComponent.generated.h"
 
 class UInventoryComponent;
+class UAnimMontage;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnAmmoChangedSignature, int32, NewAmmoCount);
 UCLASS( ClassGroup=(Custom), meta=(BlueprintSpawnableComponent) )
@@ -22,6 +23,15 @@ protected:
 	// Called when the game starts
 	virtual void BeginPlay() override;
 
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Anim Montage")
+	TObjectPtr<UAnimMontage> FireMontage;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Anim Montage")
+	TObjectPtr<UAnimMontage> ReloadMontage;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Anim Montage")
+	TObjectPtr<UAnimMontage> DryFireMontage;
+
 	UPROPERTY()
 	double LastTimeFired = -1.0;
 
@@ -30,6 +40,8 @@ protected:
 
 	UFUNCTION()
 	void FinishReload();
+
+	float PlayOwnerMontage(UAnimMontage* Montage);
 
 	UPROPERTY()
 	TObjectPtr<UInventoryComponent> Inventory;
