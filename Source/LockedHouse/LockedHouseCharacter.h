@@ -84,6 +84,9 @@ protected:
 	UPROPERTY(EditAnywhere, Category = "Input")
 	TObjectPtr<UInputAction> FireAction;
 
+	UPROPERTY(EditAnywhere, Category = "Input")
+	TObjectPtr<UInputAction> ReloadAction;
+
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Input")
 	TObjectPtr<UTimelineComponent> AimTimeline;
 
@@ -133,6 +136,8 @@ protected:
 	void UseBandage();
 
 	void Fire();
+
+	void Reload();
 
 public:
 

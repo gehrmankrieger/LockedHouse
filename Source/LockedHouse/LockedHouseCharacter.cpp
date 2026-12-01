@@ -91,6 +91,9 @@ void ALockedHouseCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInp
 
 		// Firing
 		EnhancedInputComponent->BindAction(FireAction, ETriggerEvent::Started, this, &ALockedHouseCharacter::Fire);
+
+		// Reload
+		EnhancedInputComponent->BindAction(ReloadAction, ETriggerEvent::Started, this, &ALockedHouseCharacter::Reload);
 	}
 	else
 	{
@@ -269,4 +272,19 @@ void ALockedHouseCharacter::Fire() {
 
 
 	UE_LOG(LogTemp, Log, TEXT("Fire Action executed."));
+}
+
+void ALockedHouseCharacter::Reload() 
+{
+	UWeaponComponent* Weapon = FindComponentByClass<UWeaponComponent>();
+	if (!IsValid(Weapon))
+	{
+		return;
+	}
+
+	Weapon->Reload();
+
+
+	UE_LOG(LogTemp, Log, TEXT("Reload Action executed."));
+
 }
