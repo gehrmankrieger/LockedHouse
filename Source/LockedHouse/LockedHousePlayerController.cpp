@@ -9,6 +9,7 @@
 #include "LockedHouse.h"
 #include "UI/LHHUDWidget.h"
 #include "Components/InventoryComponent.h"
+#include "Components/WeaponComponent.h"
 #include "Widgets/Input/SVirtualJoystick.h"
 
 void ALockedHousePlayerController::BeginPlay()
@@ -90,6 +91,7 @@ void ALockedHousePlayerController::OnPossess(APawn* InPawn)
 	}
 
 	UInventoryComponent* Inventory = InPawn->FindComponentByClass<UInventoryComponent>();
+	UWeaponComponent* Weapon = InPawn->FindComponentByClass<UWeaponComponent>();
 
 	if (!IsValid(Inventory))
 	{
@@ -97,6 +99,13 @@ void ALockedHousePlayerController::OnPossess(APawn* InPawn)
 		return;
 	}
 
+	if (!IsValid(Weapon))
+	{
+		UE_LOG(LogLockedHouse, Warning, TEXT("Invalid Weapon."));
+		return;
+	}
+
 	HUDWidget->InitInventory(Inventory);
+	HUDWidget->InitWeapon(Weapon);
 
 }

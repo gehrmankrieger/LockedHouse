@@ -3,6 +3,7 @@
 
 #include "UI/LHHUDWidget.h"
 #include "Components/InventoryComponent.h"
+#include "Components/WeaponComponent.h"
 #include "Components/VerticalBox.h"
 #include "Components/TextBlock.h"
 #include "Blueprint/WidgetTree.h"
@@ -17,6 +18,11 @@ void ULHHUDWidget::NativeDestruct()
 		Inventory->OnInventoryChanged.RemoveDynamic(this, &ULHHUDWidget::HandleInventoryChanged);
 
 		Inventory->OnSupplyChanged.RemoveDynamic(this, &ULHHUDWidget::HandleSupplyChanged);
+	}
+
+	if (IsValid(Weapon))
+	{
+		Weapon->OnAmmoChanged.RemoveDynamic(this, &ULHHUDWidget::HandleAmmoChanged);
 	}
 
 }
@@ -35,6 +41,18 @@ void ULHHUDWidget::InitInventory(UInventoryComponent* InInventory)
 
 	RebuildKeyList();
 	RefreshCounts();
+}
+
+void ULHHUDWidget::InitWeapon(UWeaponComponent* InWeapon)
+{
+	Weapon = InWeapon;
+	if (!IsValid(Weapon))
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Invalid Inventory."));
+		return;
+	}
+	Weapon->OnAmmoChanged.AddDynamic(this, &ULHHUDWidget::HandleAmmoChanged);
+	RefreshWeapon();
 }
 
 void ULHHUDWidget::RebuildKeyList()
@@ -80,9 +98,24 @@ void ULHHUDWidget::RefreshCounts()
 		return;
 	}
 
+
+
 	BandageCountText->SetText(FText::AsNumber(Inventory->GetSupplyCount(LockedHouseTags::Item_Supply_Bandage)));
 	AmmoCountText->SetText(FText::AsNumber(Inventory->GetSupplyCount(LockedHouseTags::Item_Supply_Ammo)));
 }
+
+void ULHHUDWidget::RefreshWeapon()
+{
+	if (!IsValid(LoadedAmmoText))
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Invalid Ammo Count."));
+		return;
+	}
+
+	LoadedAmmoText->SetText(FText::AsNumber(Weapon->GetLoadedAmmo()));
+}
+
+
 
 void ULHHUDWidget::HandleInventoryChanged(FGameplayTag Tag, bool bAdded)
 {
@@ -95,4 +128,11 @@ void ULHHUDWidget::HandleSupplyChanged(FGameplayTag ChangedTag, int32 NewCount)
 
 	AmmoCountText->SetFontSize(50.f);
 	RefreshCounts();
+}
+
+void ULHHUDWidget::HandleAmmoChanged(int32 NewAmmoCount)
+{
+	LoadedAmmoText->SetFontSize(50.f);
+
+	RefreshWeapon();
 }

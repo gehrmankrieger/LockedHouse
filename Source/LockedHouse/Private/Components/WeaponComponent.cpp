@@ -2,10 +2,12 @@
 
 
 #include "Components/WeaponComponent.h"
+#include "Components/InventoryComponent.h"
 #include "GameFramework/Controller.h"
 #include "GameFramework/DamageType.h"
 #include "LockedHouseCollision.h"
 #include "DrawDebugHelpers.h"
+#include "LockedHouseGameplayTags.h"
 #include "Kismet/GameplayStatics.h"
 
 // Sets default values for this component's properties
@@ -21,13 +23,36 @@ void UWeaponComponent::BeginPlay()
 {
 	Super::BeginPlay();
 
-	// ...
-	
+	Inventory = GetOwner()->FindComponentByClass<UInventoryComponent>();
+	if (!IsValid(Inventory))
+	{
+		return;
+	}
 }
 
 void UWeaponComponent::Fire()
 {
+	UWorld* World = GetWorld();
+	if (bIsReloading)
+	{
+		return;
+	}
 
+	if (LoadedAmmo <= 0)
+	{
+		return;
+	}
+
+	const double Now = World->GetTimeSeconds();
+	if (Now - LastTimeFired < FireCooldown)
+	{
+		return;   // pressed too soon after the last shot: ignore quietly
+	}
+
+	LoadedAmmo -= 1;
+	UE_LOG(LogTemp, Log, TEXT("Fire from Weapon executed: Loaded Ammo now is %d"), LoadedAmmo);
+	LastTimeFired = Now;
+	OnAmmoChanged.Broadcast(LoadedAmmo);
 	APawn* Pawn = Cast<APawn>(GetOwner());
 	if (!IsValid(Pawn))
 	{
@@ -53,18 +78,19 @@ void UWeaponComponent::Fire()
 	Params.bReturnPhysicalMaterial = true;
 	const bool bHit = GetWorld()->LineTraceSingleByChannel(Hit, Start, End, WeaponCollision::WeaponChannel, Params);
 	const bool bIsHead = (UPhysicalMaterial::DetermineSurfaceType(Hit.PhysMaterial.Get()) == WeaponCollision::HeadSurface);
-	AActor* HitActor = Hit.GetActor();
-
-	if (!IsValid(HitActor))
-	{
-		return;
-	}
 
 	if (!bHit)
 	{
 		DrawDebugLine(GetWorld(), Start, End, FColor::Red, false, 10.f);
 	}
 	else {
+
+		AActor* HitActor = Hit.GetActor();
+
+		if (!IsValid(HitActor))
+		{
+			return;
+		}
 		if (bIsHead)
 		{
 			UGameplayStatics::ApplyPointDamage(HitActor, HeadDamage, Facing.Vector(), Hit, Controller, GetOwner(), UDamageType::StaticClass());
@@ -81,13 +107,52 @@ void UWeaponComponent::Fire()
 
 	if (!bHit) { return; }
 	UE_LOG(LogTemp, Log, TEXT("%s:Fire from Weapon executed - Hits %s %s"), bIsHead ? TEXT("Yes") : TEXT("No"), *GetNameSafe(Hit.GetComponent()), *Hit.BoneName.ToString());
-
-	UE_LOG(LogTemp, Log, TEXT("%s:Fire from Weapon executed - Hits %s %s"), bIsHead ? TEXT("Yes") : TEXT("No"), *GetNameSafe(Hit.GetActor()), *Hit.BoneName.ToString());
-
 }
 
 void UWeaponComponent::Reload()
 {
+	if (bIsReloading || MagazineSize == LoadedAmmo)
+	{
+		return;
+	}
+
+	if (Inventory->GetSupplyCount(LockedHouseTags::Item_Supply_Ammo) <= 0)
+	{
+		return;
+	}
+
+	bIsReloading = true;
+
+	UE_LOG(LogTemp, Log, TEXT("Reloading..."));
+
+	GetWorld()->GetTimerManager().SetTimer(ReloadTimerHandle, this, &UWeaponComponent::FinishReload, ReloadTime);
+}
+
+void UWeaponComponent::FinishReload()
+{
+	bIsReloading = false;
+	if (!IsValid(Inventory))
+	{
+		return;
+	}
+	int32 Needed = MagazineSize - LoadedAmmo;
+	int32 Reserve = Inventory->GetSupplyCount(LockedHouseTags::Item_Supply_Ammo);
+	int32 Taken = FMath::Min(Needed, Reserve);
+
+	if (Taken <= 0)
+	{
+		return;
+	}
+
+	if (!Inventory->UseSupply(LockedHouseTags::Item_Supply_Ammo, Taken))
+	{
+		return;
+	}
+	LoadedAmmo += Taken;
+	OnAmmoChanged.Broadcast(LoadedAmmo);
+
+	UE_LOG(LogTemp, Log, TEXT("Reloaded: Loaded %d"), Taken);
+
 }
 
 // Called every frame

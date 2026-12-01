@@ -6,7 +6,9 @@
 #include "Components/ActorComponent.h"
 #include "WeaponComponent.generated.h"
 
+class UInventoryComponent;
 
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnAmmoChangedSignature, int32, NewAmmoCount);
 UCLASS( ClassGroup=(Custom), meta=(BlueprintSpawnableComponent) )
 class LOCKEDHOUSE_API UWeaponComponent : public UActorComponent
 {
@@ -20,8 +22,17 @@ protected:
 	// Called when the game starts
 	virtual void BeginPlay() override;
 
-	UFUNCTION(BlueprintCallable, Category = "Weapon")
-	void Reload();
+	UPROPERTY()
+	double LastTimeFired = -1.0;
+
+	UPROPERTY()
+	FTimerHandle ReloadTimerHandle;
+
+	UFUNCTION()
+	void FinishReload();
+
+	UPROPERTY()
+	TObjectPtr<UInventoryComponent> Inventory;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Weapon")
 	int32 MagazineSize = 6;
@@ -35,15 +46,23 @@ protected:
 	UPROPERTY(EditAnywhere, Category = "Weapon|Debug")
 	bool bDrawDebug = true;
 
+	UPROPERTY(EditAnywhere, Category = "Weapon|Debug")
+	bool bIsReloading = false;
 
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Weapon", meta = (ClampMin=0))
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Weapon", meta = (ClampMin="0"))
 	float BodyDamage = 10.f;
 
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Weapon", meta = (ClampMin = 0))
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Weapon", meta = (ClampMin="0"))
 	float HeadDamage = 30.f;
 
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Weapon", meta = (ClampMin = "0"))
+	int32 StartingLoaded = 3;
 
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Weapon", meta = (ClampMin = "0"))
+	float ReloadTime = 1.5f;
 
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Weapon", meta = (ClampMin = "0"))
+	float FireCooldown = 0.3f;
 
 public:	
 	// Called every frame
@@ -51,5 +70,14 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "Weapon")
 	void Fire();
+
+	UPROPERTY(BlueprintAssignable, Category = "Supply")
+	FOnAmmoChangedSignature OnAmmoChanged;
+
+	UFUNCTION(BlueprintCallable, Category = "Supply")
+	int32 GetLoadedAmmo() const { return LoadedAmmo; }
+
+	UFUNCTION(BlueprintCallable, Category = "Weapon")
+	void Reload();
 		
 };
