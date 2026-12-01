@@ -1,6 +1,7 @@
 
 
 #include "Components/HealthComponent.h"
+#include "GameFramework/Controller.h"
 
 UHealthComponent::UHealthComponent()
 {
@@ -9,11 +10,15 @@ UHealthComponent::UHealthComponent()
 
 void UHealthComponent::BeginPlay()
 {
-	Super::BeginPlay();	
+	Super::BeginPlay();
 
-	Health = 50.f;
 
-	Damage(10);
+	if (!IsValid(GetOwner()))
+	{
+		return;
+	}
+
+	GetOwner()->OnTakeAnyDamage.AddDynamic(this, &UHealthComponent::HandleTakeAnyDamage);
 
 }
 
@@ -55,4 +60,19 @@ void UHealthComponent::ApplyHealthChange(float Delta)
 		OnDeath.Broadcast();
 	}
 
+}
+
+void UHealthComponent::HandleTakeAnyDamage(AActor* DamagedActor, float DamageAmount, const UDamageType* DamageType, AController* InstigatedBy, AActor* DamageCauser)
+{
+	float CurrentHealth = GetHealth();
+	if (!IsValid(DamagedActor))
+	{
+		return;
+	}
+
+	Damage(DamageAmount);
+	float NewHealth = GetHealth();
+
+	UE_LOG(LogTemp, Warning, TEXT("%s took damage of %f from %s! Health dropped down from %f to %f."), *DamagedActor->GetActorNameOrLabel(), DamageAmount, *DamageCauser->GetActorNameOrLabel(), CurrentHealth, NewHealth);
+	
 }
