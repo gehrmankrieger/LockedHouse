@@ -84,7 +84,7 @@ void ULHHUDWidget::InitCharacter(ALockedHouseCharacter* InCharacter)
 		return;
 	}
 	Character->OnAimChanged.AddDynamic(this, &ULHHUDWidget::HandleAimChanged);
-	RefreshCharacter();
+	RefreshCrosshair();
 }
 
 void ULHHUDWidget::RebuildKeyList()
@@ -147,7 +147,7 @@ void ULHHUDWidget::RefreshWeapon()
 	LoadedAmmoText->SetText(FText::AsNumber(Weapon->GetLoadedAmmo()));
 }
 
-void ULHHUDWidget::RefreshCharacter()
+void ULHHUDWidget::RefreshCrosshair()
 {
 	if (!IsValid(Crosshair))
 	{
@@ -173,23 +173,18 @@ void ULHHUDWidget::HandleInventoryChanged(FGameplayTag Tag, bool bAdded)
 
 void ULHHUDWidget::HandleSupplyChanged(FGameplayTag ChangedTag, int32 NewCount)
 {
-	BandageCountText->SetFontSize(50.f);
-
-	AmmoCountText->SetFontSize(50.f);
 	RefreshCounts();
 }
 
 void ULHHUDWidget::HandleAmmoChanged(int32 NewAmmoCount)
 {
-	LoadedAmmoText->SetFontSize(50.f);
-
 	RefreshWeapon();
 }
 
 
 void ULHHUDWidget::HandleAimChanged(bool bIsAiming)
 {
-	RefreshCharacter();
+	RefreshCrosshair();
 }
 
 void ULHHUDWidget::HandleWeaponMessage(const FText& Message)

@@ -36,7 +36,7 @@ ALockedHouseCharacter::ALockedHouseCharacter()
 	AimPose.FOV = 70.f;
 
 	// Set size for collision capsule
-	GetCapsuleComponent()->InitCapsuleSize(42.f, 96.0f);
+	GetCapsuleComponent()->InitCapsuleSize(35.f, 90.f);
 		
 	// Don't rotate when the controller rotates. Let that just affect the camera.
 	bUseControllerRotationPitch = false;

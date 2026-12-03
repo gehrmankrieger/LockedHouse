@@ -80,7 +80,7 @@ private:
 	void RefreshWeapon();
 
 	UFUNCTION()
-	void RefreshCharacter();
+	void RefreshCrosshair();
 
 	UFUNCTION()
 	void HandleInventoryChanged(FGameplayTag Tag, bool bAdded);

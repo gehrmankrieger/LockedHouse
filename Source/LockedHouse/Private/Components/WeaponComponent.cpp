@@ -53,7 +53,6 @@ void UWeaponComponent::Fire()
 	}
 
 	LoadedAmmo -= 1;
-	UE_LOG(LogTemp, Log, TEXT("Fire from Weapon executed: Loaded Ammo now is %d"), LoadedAmmo);
 	LastTimeFired = Now;
 	OnAmmoChanged.Broadcast(LoadedAmmo);
 	PlayOwnerMontage(FireMontage);
@@ -105,17 +104,17 @@ void UWeaponComponent::Fire()
 			DrawDebugPoint(GetWorld(), Hit.ImpactPoint, 20.f, FColor::Blue, false, 10.f);
 		}
 	}
-
-	UE_LOG(LogTemp, Log, TEXT("Fire from Weapon executed"));
-
-
 	if (!bHit) { return; }
-	UE_LOG(LogTemp, Log, TEXT("%s:Fire from Weapon executed - Hits %s %s"), bIsHead ? TEXT("Yes") : TEXT("No"), *GetNameSafe(Hit.GetComponent()), *Hit.BoneName.ToString());
 }
 
 void UWeaponComponent::Reload()
 {
 	if (bIsReloading)
+	{
+		return;
+	}
+
+	if (!IsValid(Inventory))
 	{
 		return;
 	}
@@ -135,8 +134,6 @@ void UWeaponComponent::Reload()
 	if (Inventory->GetSupplyCount(LockedHouseTags::Item_Supply_Ammo) <= 0)
 	{
 		OnWeaponMessage.Broadcast(FText::FromString(TEXT("No Ammo")));
-		UE_LOG(LogTemp, Log, TEXT("No Ammo"));
-
 		return;
 	}
 
@@ -170,9 +167,7 @@ void UWeaponComponent::FinishReload()
 	}
 	LoadedAmmo += Taken;
 	OnAmmoChanged.Broadcast(LoadedAmmo);
-	OnWeaponMessage.Broadcast(FText::FromString(TEXT("Reloading...")));
-
-	UE_LOG(LogTemp, Log, TEXT("Reloaded: Loaded %d"), Taken);
+	OnWeaponMessage.Broadcast(FText::FromString(TEXT("Reloaded...")));
 
 }
 
@@ -185,13 +180,5 @@ float UWeaponComponent::PlayOwnerMontage(UAnimMontage* Montage)
 	}
 
 	return OwnerCharacter->PlayAnimMontage(Montage, 1.f, NAME_None);
-}
-
-// Called every frame
-void UWeaponComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
-{
-	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
-
-	// ...
 }
 
